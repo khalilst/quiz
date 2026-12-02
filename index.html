@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Woordenlijst Quiz - Les 1 & 5</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ff6b9d;
+            --purple: #c44dff;
+            --blue: #4dabf7;
+            --green: #51cf66;
+            --orange: #ff922b;
+            --yellow: #ffd43b;
+        }
+        * { font-family: 'Nunito', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .quiz-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .card-header {
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+        .card-body { padding: 30px; }
+        .progress { height: 12px; border-radius: 10px; background: #e9ecef; margin-bottom: 20px; }
+        .progress-bar {
+            background: linear-gradient(90deg, var(--blue), var(--green));
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            text-align: center;
+        }
+        .question-label {
+            font-size: 0.85rem;
+            color: #888;
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .btn-answer {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            margin-bottom: 12px;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            background: white;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .btn-answer:hover { border-color: var(--purple); transform: scale(1.02); background: #faf5ff; }
+        .btn-answer.correct {
+            border-color: var(--green); background: #d3f9d8; color: #2b8a3e;
+            animation: pop 0.3s ease;
+        }
+        .btn-answer.wrong {
+            border-color: #ff6b6b; background: #ffe3e3; color: #c92a2a;
+            animation: shake 0.4s ease;
+        }
+        .btn-answer.reveal { border-color: var(--green); background: #d3f9d8; }
+        .btn-answer:disabled { cursor: default; transform: none; }
+        @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+        @keyframes confetti { 0%{transform:translateY(0) rotate(0)} 100%{transform:translateY(100vh) rotate(720deg)} }
+        .btn-next {
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+            color: white; border: none; border-radius: 15px;
+            padding: 12px 40px; font-size: 1.1rem; font-weight: 700;
+            margin-top: 10px; display: none;
+            transition: transform 0.2s;
+        }
+        .btn-next:hover { transform: scale(1.05); color: white; }
+        .score-display {
+            font-size: 1rem; font-weight: 700; text-align: center;
+            margin-bottom: 15px; color: #555;
+        }
+        .result-card { text-align: center; padding: 40px 20px; }
+        .result-emoji { font-size: 5rem; margin-bottom: 20px; }
+        .result-score { font-size: 2.5rem; font-weight: 800; margin-bottom: 10px; }
+        .result-bar { max-width: 300px; margin: 20px auto; height: 20px; }
+        .result-bar .progress-bar.bg-success { background: var(--green) !important; }
+        .result-bar .progress-bar.bg-danger { background: #ff6b6b !important; }
+        .stat-box {
+            display: inline-block; margin: 10px 15px; padding: 15px 25px;
+            border-radius: 15px; font-weight: 700; font-size: 1.3rem;
+        }
+        .stat-correct { background: #d3f9d8; color: #2b8a3e; }
+        .stat-wrong { background: #ffe3e3; color: #c92a2a; }
+        .btn-restart {
+            background: linear-gradient(135deg, var(--blue), var(--green));
+            color: white; border: none; border-radius: 15px;
+            padding: 14px 50px; font-size: 1.2rem; font-weight: 700;
+            margin-top: 20px;
+        }
+        .btn-restart:hover { transform: scale(1.05); color: white; }
+        .start-screen { text-align: center; padding: 40px 20px; }
+        .start-screen h2 { font-weight: 800; color: #333; }
+        .start-screen p { color: #666; font-size: 1.1rem; }
+        .btn-start {
+            background: linear-gradient(135deg, var(--orange), var(--pink));
+            color: white; border: none; border-radius: 15px;
+            padding: 14px 50px; font-size: 1.2rem; font-weight: 700;
+            margin: 10px;
+        }
+        .btn-start:hover { transform: scale(1.05); color: white; }
+        .confetti-piece {
+            position: fixed; width: 12px; height: 12px; top: -20px;
+            border-radius: 3px; z-index: 9999;
+            animation: confetti 2.5s ease-in forwards;
+        }
+        .lesson-badge {
+            display: inline-block; padding: 4px 14px; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; color: white;
+        }
+        .les1 { background: var(--blue); }
+        .les5 { background: var(--orange); }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-ship"></i> Woordenlijst Quiz <i class="fas fa-anchor"></i>
+        </div>
+        <div class="card-body" id="quizBody">
+            <!-- Dynamic content -->
+        </div>
+    </div>
+</div>
+
+<script>
+const wordListLes1 = [
+    ["aan boord", "Op het schip."],
+    ["aan wal", "Aan land."],
+    ["bakboord", "De linkerkant van een schip."],
+    ["de bemanning", "De mensen die op een schip werken."],
+    ["het binnenvaartschip", "Een schip dat spullen vervoert over rivieren en kanalen."],
+    ["de boeg", "De voorkant van een schip."],
+    ["de horizon", "De lijn in de verte waar de lucht en de aarde elkaar lijken te raken."],
+    ["de kade", "Een dikke muur waar boten kunnen aanleggen en laden en lossen."],
+    ["de kajuit", "Een soort huisje op een schip waar je droog en warm kunt zitten."],
+    ["de koers", "De richting."],
+    ["de kombuis", "De keuken in een schip."],
+    ["lossen", "Een schip of vrachtwagen leegmaken, uitladen."],
+    ["machtig", "Groot, geweldig, indrukwekkend."],
+    ["de opvarende", "Iemand op een varend schip."],
+    ["de sleepboot", "Een kleine sterke motorboot die andere schepen achter zich aan kan trekken."],
+    ["stuurboord", "De rechterkant van een schip."],
+    ["de stuurhut", "De kamer op het schip om te sturen en alles in de gaten te houden."],
+    ["de vloot", "Een groep schepen."],
+    ["het vrachtschip", "Een groot schip waar spullen mee vervoerd worden over het water."],
+    ["het zeiljacht", "Een grote, dure boot die iemand voor zijn plezier heeft."]
+];
+
+const wordListLes5 = [
+    ["aan dek", "Buiten op de vloer van een schip."],
+    ["de aanvaring", "Een botsing bij het varen."],
+    ["afgezonderd", "Apart, alleen, eenzaam."],
+    ["contact onderhouden", "Met elkaar praten of schrijven als je niet bij elkaar kunt zijn."],
+    ["in nood zijn", "In grote moeilijkheden of in gevaar zijn."],
+    ["het internaat", "Een plek waar kinderen door de weeks wonen."],
+    ["de kooi", "Een bed in een boot."],
+    ["de marine", "Het deel van het leger dat op schepen en op het water werkt."],
+    ["het noodsignaal", "Een teken dat je geeft als je in nood bent."],
+    ["omkomen", "Doodgaan door een ongeluk."],
+    ["onderbrengen", "Zorgen dat iemand veilig is en goed verzorgd wordt."],
+    ["de overtocht", "Een reis over het water."],
+    ["de passagier", "Iemand die reist in een auto, trein of schip."],
+    ["het passagiersschip", "Een schip dat gemaakt is om veel mensen te vervoeren."],
+    ["de reddingsactie", "Wat je doet om iemand die in nood is te helpen."],
+    ["de scheepsramp", "Een groot en ernstig ongeluk met een schip."],
+    ["het schipperskind", "Het kind van ouders die op een binnenvaartschip wonen en werken."],
+    ["tragisch", "Heel erg en droevig, maar niemand kan er iets aan doen."],
+    ["de veerboot", "Een boot die dagelijks tussen twee plaatsen vaart."],
+    ["vergaan", "Zinken na een ongeluk."]
+];
+
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let totalQuestions = 0; // will be set dynamically
+
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function generateQuestions(wordList, lessonNum) {
+    const qs = [];
+    const shuffled = shuffle([...wordList]);
+    // Half: definition -> pick the word. Half: word -> pick the definition.
+    shuffled.forEach((item, i) => {
+        const isDefToWord = i % 2 === 0;
+        const correctAnswer = isDefToWord ? item[0] : item[1];
+        const questionText = isDefToWord ? item[1] : item[0];
+        const type = isDefToWord ? "Welk woord hoort bij deze betekenis?" : "Wat betekent dit woord?";
+
+        // Pick 3 wrong answers from same list
+        const others = wordList.filter(w => w[0] !== item[0]);
+        const wrongItems = shuffle([...others]).slice(0, 3);
+        const wrongAnswers = wrongItems.map(w => isDefToWord ? w[0] : w[1]);
+
+        const options = shuffle([correctAnswer, ...wrongAnswers]);
+        qs.push({ questionText, type, options, correctAnswer, lesson: lessonNum });
+    });
+    return qs;
+}
+
+function startQuiz(mode) {
+    let pool = [];
+    if (mode === 1) pool = generateQuestions(wordListLes1, 1);
+    else if (mode === 5) pool = generateQuestions(wordListLes5, 5);
+    else pool = [...generateQuestions(wordListLes1, 1), ...generateQuestions(wordListLes5, 5)];
+
+    questions = shuffle(pool);
+    currentQ = 0;
+    score = 0;
+    showQuestion();
+}
+
+function showQuestion() {
+    const q = questions[currentQ];
+    const pct = Math.round((currentQ / questions.length) * 100);
+    const lesClass = q.lesson === 1 ? 'les1' : 'les5';
+
+    document.getElementById('quizBody').innerHTML = `
+        <div class="score-display">
+            Vraag ${currentQ + 1} van ${questions.length} &nbsp;|&nbsp;
+            <i class="fas fa-check" style="color:var(--green)"></i> ${score}
+            &nbsp;<i class="fas fa-times" style="color:#ff6b6b"></i> ${currentQ - score}
+        </div>
+        <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+        <span class="lesson-badge ${lesClass}">Les ${q.lesson}</span>
+        <div class="question-label">${q.type}</div>
+        <div class="question-text">${q.questionText}</div>
+        ${q.options.map((opt, i) => `
+            <button class="btn-answer" onclick="answer(this, '${i}')" data-idx="${i}">${opt}</button>
+        `).join('')}
+        <div class="text-center">
+            <button class="btn btn-next" id="btnNext" onclick="nextQuestion()">
+                Volgende <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    `;
+}
+
+function answer(btn, idx) {
+    const q = questions[currentQ];
+    const buttons = document.querySelectorAll('.btn-answer');
+    buttons.forEach(b => b.disabled = true);
+
+    const selected = q.options[idx];
+    if (selected === q.correctAnswer) {
+        btn.classList.add('correct');
+        score++;
+    } else {
+        btn.classList.add('wrong');
+        buttons.forEach(b => {
+            if (b.textContent === q.correctAnswer) b.classList.add('reveal');
+        });
+    }
+    document.getElementById('btnNext').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+    currentQ++;
+    if (currentQ >= questions.length) showResult();
+    else showQuestion();
+}
+
+function showResult() {
+    const pct = Math.round((score / questions.length) * 100);
+    const wrong = questions.length - score;
+    let emoji = '🏆', msg = 'Fantastisch!';
+    if (pct < 50) { emoji = '💪'; msg = 'Blijf oefenen!'; }
+    else if (pct < 70) { emoji = '😊'; msg = 'Goed gedaan!'; }
+    else if (pct < 90) { emoji = '🌟'; msg = 'Super goed!'; }
+
+    if (pct >= 70) launchConfetti();
+
+    document.getElementById('quizBody').innerHTML = `
+        <div class="result-card">
+            <div class="result-emoji">${emoji}</div>
+            <div class="result-score">${msg}</div>
+            <p style="font-size:1.2rem;color:#666">Je score: <strong>${score}</strong> van <strong>${questions.length}</strong> (${pct}%)</p>
+            <div class="progress result-bar">
+                <div class="progress-bar bg-success" style="width:${pct}%"></div>
+                <div class="progress-bar bg-danger" style="width:${100-pct}%"></div>
+            </div>
+            <div>
+                <div class="stat-box stat-correct"><i class="fas fa-check"></i> ${score} goed</div>
+                <div class="stat-box stat-wrong"><i class="fas fa-times"></i> ${wrong} fout</div>
+            </div>
+            <br>
+            <button class="btn btn-restart" onclick="showStart()">
+                <i class="fas fa-redo"></i> Opnieuw
+            </button>
+        </div>
+    `;
+}
+
+function launchConfetti() {
+    const colors = ['#ff6b9d','#c44dff','#4dabf7','#51cf66','#ff922b','#ffd43b'];
+    for (let i = 0; i < 50; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDelay = Math.random() * 1.5 + 's';
+        el.style.animationDuration = (2 + Math.random() * 2) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+    }
+}
+
+function showStart() {
+    document.getElementById('quizBody').innerHTML = `
+        <div class="start-screen">
+            <h2><i class="fas fa-ship"></i> Scheepvaart Quiz!</h2>
+            <p>Test je kennis van de woordenlijsten.<br><strong>Les 1:</strong> 20 vragen &bull; <strong>Les 5:</strong> 20 vragen &bull; <strong>Alles:</strong> 40 vragen</p>
+            <div class="mt-4">
+                <button class="btn btn-start les1" onclick="startQuiz(1)">
+                    <i class="fas fa-anchor"></i> Les 1
+                </button>
+                <button class="btn btn-start les5" style="background:linear-gradient(135deg,var(--orange),#ff6b6b)" onclick="startQuiz(5)">
+                    <i class="fas fa-water"></i> Les 5
+                </button>
+                <button class="btn btn-start" onclick="startQuiz(0)">
+                    <i class="fas fa-star"></i> Alles!
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+showStart();
+</script>
+</body>
+</html>
